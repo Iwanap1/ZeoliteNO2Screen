@@ -14,7 +14,7 @@ species:
     n_al: 2
   M+:
     enabled: true
-    metals: [Cu]   # Add Ag, Na, K, etc. if desired
+    metals: [Na, K]   # Add Ag, Na, K, etc. if desired
     n_al: 1
 
 # Parent-class interface: used for loading CIFs, neighbour lists, symmetry.

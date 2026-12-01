@@ -1,6 +1,0 @@
-pair_id,framework,al_pair,al1,al2,multiplicity,al_distance_A,lowenstein_valid,within_cutoff,status,valid
-SOD_0000,SOD,"(24, 25)",24,25,6,7.763917744927492,True,True,valid,True
-SOD_0001,SOD,"(24, 26)",24,26,24,5.489918886012798,True,True,valid,True
-SOD_0002,SOD,"(24, 27)",24,27,24,3.1696061466686993,False,True,invalid_lowenstein,False
-SOD_0003,SOD,"(24, 32)",24,32,6,4.4825,True,True,valid,True
-SOD_0004,SOD,"(24, 33)",24,33,6,6.339212293337399,True,True,valid,True

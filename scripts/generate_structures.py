@@ -1,12 +1,3 @@
-"""Batch-generate symmetry-distinct M+/M2+ vector seeds with searchable metadata.
-
-Install in scripts/generate_structures.py; run from the repository root:
-    python scripts/generate_structures.py --config configs/structure_generation.yaml
-    python scripts/generate_structures.py --frameworks CHA FAU --species m2plus
-
-Requires src.structures.mplus.MPlusGenerator and m2plus.M2PlusGenerator
-from the preceding refactor, plus ASE, spglib, ZSE, numpy and pandas.
-"""
 import argparse
 import csv
 import io
@@ -339,7 +330,8 @@ def write_batch(gen, type_name, metal, group_table, rings, by_t, by_pair,
     save = bool(settings["output"].get("save_structures", True))
     traj = Trajectory(str(filepath) + ".tmp", "w") if save else None
     buffer = io.StringIO()
-    buffer_writer = csv.DictWriter(buffer, SITE_FIELDS)
+    buffer_writer = csv.DictWriter(buffer, fieldnames=SITE_FIELDS)
+    buffer_writer.writeheader()
     count = 0
     raw_count = 0
     try:
