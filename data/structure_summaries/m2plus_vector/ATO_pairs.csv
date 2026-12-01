@@ -1,0 +1,26 @@
+pair_id,framework,al_pair,al1,al2,multiplicity,al_distance_A,lowenstein_valid,within_cutoff,status,valid
+ATO_0000,ATO,"(72, 73)",72,73,36,12.191982379142997,True,False,invalid_distance,False
+ATO_0001,ATO,"(72, 75)",72,75,36,8.193773974903305,True,False,invalid_distance,False
+ATO_0002,ATO,"(72, 76)",72,76,36,4.65470617121382,True,True,valid,True
+ATO_0003,ATO,"(72, 77)",72,77,36,9.245662648871415,True,False,invalid_distance,False
+ATO_0004,ATO,"(72, 81)",72,81,18,6.230280600000001,True,True,valid,True
+ATO_0005,ATO,"(72, 82)",72,82,36,7.560472354269254,True,True,valid,True
+ATO_0006,ATO,"(72, 84)",72,84,18,3.0513526000000013,False,True,invalid_lowenstein,False
+ATO_0007,ATO,"(72, 85)",72,85,36,9.702535686430641,True,False,invalid_distance,False
+ATO_0008,ATO,"(72, 87)",72,87,18,9.281633199999998,True,False,invalid_distance,False
+ATO_0009,ATO,"(72, 88)",72,88,36,6.377857982730222,True,True,valid,True
+ATO_0010,ATO,"(72, 90)",72,90,18,4.431108781547143,True,True,valid,True
+ATO_0011,ATO,"(72, 91)",72,91,18,8.012344118847965,True,False,invalid_distance,False
+ATO_0012,ATO,"(72, 92)",72,92,18,9.775757842358695,True,False,invalid_distance,False
+ATO_0013,ATO,"(72, 93)",72,93,36,9.099279177522886,True,False,invalid_distance,False
+ATO_0014,ATO,"(72, 94)",72,94,36,7.802289061771223,True,True,valid,True
+ATO_0015,ATO,"(72, 95)",72,95,36,5.331745440344543,True,True,valid,True
+ATO_0016,ATO,"(72, 99)",72,99,18,10.541272083935974,True,False,invalid_distance,False
+ATO_0017,ATO,"(72, 100)",72,100,18,5.037981929711653,True,True,valid,True
+ATO_0018,ATO,"(72, 101)",72,101,18,7.533196203319089,True,True,valid,True
+ATO_0019,ATO,"(72, 102)",72,102,18,3.213093889754458,False,True,invalid_lowenstein,False
+ATO_0020,ATO,"(72, 103)",72,103,18,10.895085766790032,True,False,invalid_distance,False
+ATO_0021,ATO,"(72, 104)",72,104,18,9.287340238351925,True,False,invalid_distance,False
+ATO_0022,ATO,"(72, 105)",72,105,18,11.296109370901203,True,False,invalid_distance,False
+ATO_0023,ATO,"(72, 106)",72,106,18,10.280122566015217,True,False,invalid_distance,False
+ATO_0024,ATO,"(72, 107)",72,107,18,3.0686685277323935,False,True,invalid_lowenstein,False

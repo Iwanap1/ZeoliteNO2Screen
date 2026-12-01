@@ -1,0 +1,31 @@
+# Save as configs/m2plus_vector.yaml.
+# Uses the existing src.structures.efw_parent_class.ExtraFrameworkStructureGenerator.
+frameworks:
+  directory: data/zeolite_cifs
+  # Supply your own code list or set one at a time in the notebook.
+  codes: [CHA, AEI, AFX, MOR, FER, MFI, FAU, BEA]
+  primitive_cell: false # CHA 36-T benchmark requires the original conventional cell
+  primitive_symprec: 0.01
+
+enumeration:
+  ring_method: zse
+  ring_validation: goetzke
+  t_o_bond_cutoff: 2.1
+  enforce_lowenstein: true
+  symmetry:
+    enabled: true
+    symprec: 0.01
+    max_al_distance: null
+    one_per_pair_ring: false
+
+# Parent-class compatibility (these settings are not used by the vector algorithm).
+placement: {}
+validation: {}
+output: {}
+
+m2plus_vector:
+  metal: Cu
+  max_al_distance_A: 8.0   # Modelling choice; change to 10.0 for published SI benchmark
+  cu_seed_symmetry_tolerance_A: 0.20
+  # No ring enumeration / geometry optimisation / MACE or DFT in this generator.
+  # Do not treat geometrically unique seeds as stable distinct minima.

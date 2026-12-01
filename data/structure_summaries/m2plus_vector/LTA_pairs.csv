@@ -1,0 +1,13 @@
+pair_id,framework,al_pair,al1,al2,multiplicity,al_distance_A,lowenstein_valid,within_cutoff,status,valid
+LTA_0000,LTA,"(48, 49)",48,49,48,5.377900613151815,True,True,valid,True
+LTA_0001,LTA,"(48, 51)",48,51,12,3.137080799999999,False,True,invalid_lowenstein,False
+LTA_0002,LTA,"(48, 52)",48,52,48,7.258096947300493,True,True,valid,True
+LTA_0003,LTA,"(48, 56)",48,56,24,3.0728508873213127,False,True,invalid_lowenstein,False
+LTA_0004,LTA,"(48, 57)",48,57,12,3.1369037308310284,False,True,invalid_lowenstein,False
+LTA_0005,LTA,"(48, 58)",48,58,24,6.209754618152342,True,True,valid,True
+LTA_0006,LTA,"(48, 59)",48,59,24,4.391319678802719,True,True,valid,True
+LTA_0007,LTA,"(48, 60)",48,60,24,5.7964058957232885,True,True,valid,True
+LTA_0008,LTA,"(48, 62)",48,62,24,7.579305876469633,True,True,valid,True
+LTA_0009,LTA,"(48, 63)",48,63,12,7.573405944451266,True,True,valid,True
+LTA_0010,LTA,"(48, 64)",48,64,12,5.359673599870742,True,True,valid,True
+LTA_0011,LTA,"(48, 66)",48,66,12,4.345667400000001,True,True,valid,True

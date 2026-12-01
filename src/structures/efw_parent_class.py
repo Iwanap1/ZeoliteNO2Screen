@@ -1,5 +1,6 @@
 
 from typing import Dict, Tuple, List
+from itertools import combinations
 from pathlib import Path
 import contextlib
 import io
@@ -11,7 +12,7 @@ import pandas as pd
 import spglib
 import zse
 
-from ase import Atoms
+from ase import Atoms, Atom
 from ase.geometry import find_mic
 from ase.io import write
 from zse.cif_tools import read_cif
@@ -28,6 +29,7 @@ class ExtraFrameworkStructureGenerator:
         self._neighbors = None
         self._rings = None
         self._symmetry_maps = None
+        self._decorated_symmetry_cache = {}
 
         self.enum = config["enumeration"]
         self.placement = config["placement"]
@@ -54,6 +56,8 @@ class ExtraFrameworkStructureGenerator:
             atoms = read_cif(str(path))[0]
 
         atoms.pbc = True
+        if self.config["frameworks"].get("primitive_cell", False):
+            atoms = self.to_primitive(atoms)
 
         if any(a.symbol not in ("Si", "O") for a in atoms):
             raise ValueError(f"{code}: expected an all-silica Si/O framework")
@@ -63,8 +67,26 @@ class ExtraFrameworkStructureGenerator:
         self._neighbors = None
         self._rings = None
         self._symmetry_maps = None
+        self._decorated_symmetry_cache = {}
 
         return atoms
+
+    def to_primitive(self, atoms: Atoms) -> Atoms:
+        cell = (atoms.cell.array, atoms.get_scaled_positions(), atoms.numbers)
+
+        primitive = spglib.standardize_cell(
+            cell,
+            to_primitive=True,
+            no_idealize=True,
+            symprec=self.config["frameworks"].get("primitive_symprec", 0.01)
+        )
+
+        if primitive is None:
+            raise ValueError("spglib failed to determine the primitive cell")
+
+        lattice, positions, numbers = primitive
+        return Atoms(numbers=numbers, scaled_positions=positions, cell=lattice, pbc=True)
+
 
     @property
     def t_indices(self) -> Tuple[int, ...]:
@@ -182,6 +204,134 @@ class ExtraFrameworkStructureGenerator:
             remaining.difference_update(matches)
 
         return result
+
+    def validate_t_coordination(self) -> None:
+        """Ensure every T atom has four bonded framework oxygens."""
+        bad = {i: len(os) for i, os in self.t_o_neighbors.items() if len(os) != 4}
+        if bad:
+            raise ValueError(f"{self.framework_code}: T sites without four O neighbours: {bad}")
+
+    def unique_single_al_sites(self) -> List[Dict]:
+        """One representative of every T-site symmetry orbit in the parent framework."""
+        remaining = set(self.t_indices)
+        result = []
+        while remaining:
+            site = min(remaining)
+            orbit = {mapping[site] for mapping in self.symmetry_maps}
+            result.append({"al_index": site, "multiplicity": len(orbit)})
+            remaining.difference_update(orbit)
+        assert sum(x["multiplicity"] for x in result) == len(self.t_indices)
+        return result
+
+    def vector_metal_seeds(self, al_indices: Tuple[int, ...]) -> List[Dict]:
+        """Six O-pair vector proposals per substituted Al (4 tetrahedral oxygens)."""
+        if self.framework is None:
+            raise RuntimeError("Call load_framework(code) first")
+        seeds = []
+        for al in map(int, al_indices):
+            oxygens = sorted(self.t_o_neighbors[al])
+            if len(oxygens) != 4:
+                raise ValueError(f"T {al} has {len(oxygens)} oxygen neighbours")
+            for o1, o2 in combinations(oxygens, 2):
+                v1 = self.framework.get_distance(al, o1, mic=True, vector=True)
+                v2 = self.framework.get_distance(al, o2, mic=True, vector=True)
+                seeds.append({
+                    "seed_index": len(seeds), "anchor_al": al,
+                    "oxygen_pair": (o1, o2),
+                    "position": self.framework.positions[al] + v1 + v2,
+                })
+        return seeds
+
+    def decorated_symmetry(self, al_indices: Tuple[int, ...]) -> Dict:
+        """Symmetry operations after Al substitution, cached per configuration."""
+        key = tuple(sorted(map(int, al_indices)))
+        if key not in self._decorated_symmetry_cache:
+            atoms = self.substitute_al(key)
+            sym = spglib.get_symmetry(
+                (atoms.cell.array, atoms.get_scaled_positions(wrap=True), atoms.numbers),
+                symprec=self.symprec,
+            )
+            if sym is None:
+                raise RuntimeError(f"Could not determine Al-decorated symmetry: {key}")
+            self._decorated_symmetry_cache[key] = sym
+        return self._decorated_symmetry_cache[key]
+
+    def vector_seed_equivalences(self, al_indices: Tuple[int, ...], seeds: List[Dict],
+                                 tolerance: float = 0.2) -> List[Dict]:
+        """Group Cu/M seeds under symmetry of the Al-decorated framework.
+
+        Each group maps to an actual input seed. Tolerance is in Angstrom.
+        This is position/symmetry equivalence, not relaxation-basin equivalence.
+        """
+        sym = self.decorated_symmetry(al_indices)
+        cell = self.framework.cell.array
+        fractional = np.asarray([np.linalg.solve(cell.T, seed["position"]) % 1 for seed in seeds])
+        remaining = set(range(len(seeds)))
+        groups = []
+        while remaining:
+            i = min(remaining)
+            matched = set()
+            for j in sorted(remaining):
+                for rotation, translation in zip(sym["rotations"], sym["translations"]):
+                    transformed = (rotation @ fractional[i] + translation) @ cell
+                    _, distance = find_mic(fractional[j] @ cell - transformed,
+                                           self.framework.cell, self.framework.pbc)
+                    if float(distance) <= tolerance:
+                        matched.add(j)
+                        break
+            assert i in matched
+            groups.append({"seed_index": i, "equivalent_seed_indices": sorted(matched),
+                           "degeneracy": len(matched)})
+            remaining.difference_update(matched)
+        assert sum(g["degeneracy"] for g in groups) == len(seeds)
+        return groups
+
+    def make_vector_structure(self, al_indices: Tuple[int, ...], seed: Dict,
+                              metal: str, **metadata) -> Atoms:
+        """Charge-neutral nuclear composition: one Al per metal positive charge."""
+        atoms = self.substitute_al(tuple(map(int, al_indices)))
+        atoms.append(Atom(metal, position=seed["position"]))
+        atoms.wrap()
+        atoms.info = {
+            "framework": self.framework_code,
+            "metal": metal,
+            "al_indices": tuple(map(int, al_indices)),
+            "seed_index": int(seed["seed_index"]),
+            "anchor_al": int(seed["anchor_al"]),
+            "oxygen_pair": tuple(map(int, seed["oxygen_pair"])),
+            **metadata,
+        }
+        return atoms
+
+    def vector_seed_table(self, al_indices: Tuple[int, ...], metal: str,
+                          symmetry_reduce: bool = True, tolerance: float = 0.2,
+                          **metadata) -> Tuple[pd.DataFrame, List[Atoms]]:
+        """Create seed diagnostics and ASE structures for one Al configuration."""
+        seeds = self.vector_metal_seeds(al_indices)
+        groups = (self.vector_seed_equivalences(al_indices, seeds, tolerance) if symmetry_reduce
+                  else [{"seed_index": i, "equivalent_seed_indices": [i], "degeneracy": 1}
+                        for i in range(len(seeds))])
+        rows, structures = [], []
+        for group in groups:
+            seed = seeds[group["seed_index"]]
+            atoms = self.make_vector_structure(al_indices, seed, metal, **metadata)
+            metal_id = len(atoms) - 1
+            o_ids = [a.index for a in atoms if a.symbol == "O"]
+            t_ids = [a.index for a in atoms if a.symbol in {"Si", "Al"}]
+            od = atoms.get_distances(metal_id, o_ids, mic=True)
+            td = atoms.get_distances(metal_id, t_ids, mic=True)
+            rows.append({
+                **metadata, "seed_index": seed["seed_index"],
+                "anchor_al": seed["anchor_al"], "oxygen_pair": seed["oxygen_pair"],
+                "equivalent_seed_indices": group["equivalent_seed_indices"],
+                "symmetry_degeneracy": group["degeneracy"],
+                "min_metal_O_A": float(od.min()),
+                "min_metal_T_A": float(td.min()),
+                "n_O_within_2p7A": int((od < 2.7).sum()),
+                "clash_warning": bool(od.min() < 1.5 or td.min() < 2.1),
+            })
+            structures.append(atoms)
+        return pd.DataFrame(rows), structures
 
     def _rings_around_t(self, t: int) -> List[Dict]:
         """Find rings containing a T atom using ZSE."""
@@ -375,7 +525,7 @@ class ExtraFrameworkStructureGenerator:
         rows = []
 
         for atoms in sites:
-            metadata = atoms.info["metadata"]
+            metadata = atoms.info.get("metadata", atoms.info)
             row = {**metadata, **metadata.get("geometry", {})}
             row.pop("geometry", None)
 
@@ -405,16 +555,20 @@ class ExtraFrameworkStructureGenerator:
             folder.mkdir(exist_ok=True)
 
             for atoms in sites:
-                metadata = atoms.info["metadata"]
-                site_id = metadata["site_id"]
+                metadata = atoms.info.get("metadata", atoms.info)
+                site_id = metadata.get("site_id", metadata.get("pair_id"))
+                if site_id is None:
+                    site_id = metadata.get("framework", "site")
+                if "seed_index" in metadata and "metadata" not in atoms.info:
+                    site_id = f"{site_id}_{metadata.get('metal', 'M')}_{int(metadata['seed_index']):04d}"
 
                 # Keep nested metadata in the diagnostics, not the extxyz header
                 structure = atoms.copy()
                 structure.info = {
                     "site_id": site_id,
                     "framework": metadata["framework"],
-                    "cation": metadata["cation"],
-                    "efw_site_type": metadata["efw_site_type"]
+                    "cation": metadata.get("cation", metadata.get("metal")),
+                    "efw_site_type": metadata.get("efw_site_type", "M2+" if len(metadata.get("al_indices", ())) == 2 else "M+")
                 }
 
                 write(folder / f"{site_id}.{fmt}", structure, format=fmt)
@@ -425,7 +579,7 @@ class ExtraFrameworkStructureGenerator:
         if self.output.get("save_metadata_json", False):
             with open(root / "metadata.json", "w") as f:
                 json.dump(
-                    [atoms.info["metadata"] for atoms in sites],
+                    [atoms.info.get("metadata", atoms.info) for atoms in sites],
                     f,
                     indent=2,
                     default=lambda x: (

@@ -1,0 +1,20 @@
+pair_id,framework,al_pair,al1,al2,multiplicity,al_distance_A,lowenstein_valid,within_cutoff,status,valid
+OFF_0000,OFF,"(36, 37)",36,37,12,5.296696477350376,True,True,valid,True
+OFF_0001,OFF,"(36, 39)",36,39,6,3.0744159999999994,False,True,invalid_lowenstein,False
+OFF_0002,OFF,"(36, 40)",36,40,12,6.1242981078840275,True,True,valid,True
+OFF_0003,OFF,"(36, 42)",36,42,6,3.0541294000000008,False,True,invalid_lowenstein,False
+OFF_0004,OFF,"(36, 43)",36,43,6,3.0619671999999993,False,True,invalid_lowenstein,False
+OFF_0005,OFF,"(36, 44)",36,44,6,6.1160966,True,True,valid,True
+OFF_0006,OFF,"(36, 45)",36,45,6,4.333559753020646,True,True,valid,True
+OFF_0007,OFF,"(36, 46)",36,46,6,4.339087101560861,True,True,valid,True
+OFF_0008,OFF,"(36, 47)",36,47,6,6.84533938980293,True,True,valid,True
+OFF_0009,OFF,"(36, 48)",36,48,12,3.127131442513429,False,True,invalid_lowenstein,False
+OFF_0010,OFF,"(36, 49)",36,49,12,7.021395848818751,True,True,valid,True
+OFF_0011,OFF,"(36, 50)",36,50,12,7.803299080959367,True,True,valid,True
+OFF_0012,OFF,"(36, 51)",36,51,12,5.535036417268299,True,True,valid,True
+OFF_0013,OFF,"(36, 52)",36,52,12,4.372938990039202,True,True,valid,True
+OFF_0014,OFF,"(36, 53)",36,53,12,5.646681988829832,True,True,valid,True
+OFF_0015,OFF,"(48, 49)",48,49,6,5.398906135292475,True,True,valid,True
+OFF_0016,OFF,"(48, 51)",48,51,3,6.233663600000001,True,True,valid,True
+OFF_0017,OFF,"(48, 52)",48,52,3,3.051516800000001,False,True,invalid_lowenstein,False
+OFF_0018,OFF,"(48, 53)",48,53,3,3.182146799999999,False,True,invalid_lowenstein,False

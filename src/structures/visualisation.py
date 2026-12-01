@@ -13,7 +13,6 @@ from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
 
 
-
 def show_structure(atoms, repeat=(1, 1, 1), highlight_indices=None, labels=None):
     viewer = nv.show_ase(atoms.repeat(repeat))
     viewer.clear_representations()

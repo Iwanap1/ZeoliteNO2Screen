@@ -1,0 +1,26 @@
+pair_id,framework,al_pair,al1,al2,multiplicity,al_distance_A,lowenstein_valid,within_cutoff,status,valid
+CHA_0000,CHA,"(72, 73)",72,73,36,9.304008479025464,True,False,invalid_distance,False
+CHA_0001,CHA,"(72, 75)",72,75,36,5.366020339028611,True,True,valid,True
+CHA_0002,CHA,"(72, 76)",72,76,36,8.538645746349154,True,False,invalid_distance,False
+CHA_0003,CHA,"(72, 77)",72,77,36,5.534121372823923,True,True,valid,True
+CHA_0004,CHA,"(72, 81)",72,81,18,3.0919174999999997,False,True,invalid_lowenstein,False
+CHA_0005,CHA,"(72, 82)",72,82,36,7.33774868689873,True,True,valid,True
+CHA_0006,CHA,"(72, 84)",72,84,18,3.104225,False,True,invalid_lowenstein,False
+CHA_0007,CHA,"(72, 85)",72,85,36,7.331473914118687,True,True,valid,True
+CHA_0008,CHA,"(72, 87)",72,87,18,6.196142499999997,True,True,valid,True
+CHA_0009,CHA,"(72, 88)",72,88,36,6.342279319817442,True,True,valid,True
+CHA_0010,CHA,"(72, 90)",72,90,18,6.930165484284812,True,True,valid,True
+CHA_0011,CHA,"(72, 91)",72,91,18,4.386951258427318,True,True,valid,True
+CHA_0012,CHA,"(72, 92)",72,92,18,7.84140072650397,True,True,valid,True
+CHA_0013,CHA,"(72, 93)",72,93,36,4.385546643316406,True,True,valid,True
+CHA_0014,CHA,"(72, 94)",72,94,36,5.735978028196082,True,True,valid,True
+CHA_0015,CHA,"(72, 95)",72,95,36,8.658831496642502,True,False,invalid_distance,False
+CHA_0016,CHA,"(72, 99)",72,99,18,6.2021963700584575,True,True,valid,True
+CHA_0017,CHA,"(72, 100)",72,100,18,3.1121355235610717,False,True,invalid_lowenstein,False
+CHA_0018,CHA,"(72, 101)",72,101,18,9.70616213234205,True,False,invalid_distance,False
+CHA_0019,CHA,"(72, 102)",72,102,18,6.196045576732594,True,True,valid,True
+CHA_0020,CHA,"(72, 103)",72,103,18,7.215220396369885,True,True,valid,True
+CHA_0021,CHA,"(72, 104)",72,104,18,7.200788325106633,True,True,valid,True
+CHA_0022,CHA,"(72, 105)",72,105,18,3.1040315332267974,False,True,invalid_lowenstein,False
+CHA_0023,CHA,"(72, 106)",72,106,18,8.098481842358524,True,False,invalid_distance,False
+CHA_0024,CHA,"(72, 107)",72,107,18,10.375901266796575,True,False,invalid_distance,False

@@ -1,0 +1,24 @@
+pair_id,framework,al_pair,al1,al2,multiplicity,al_distance_A,lowenstein_valid,within_cutoff,status,valid
+RHO_0000,RHO,"(96, 97)",96,97,24,12.92023299906004,True,False,invalid_distance,False
+RHO_0001,RHO,"(96, 98)",96,98,48,5.34637805223878,True,True,valid,True
+RHO_0002,RHO,"(96, 99)",96,99,48,8.078636984681298,True,False,invalid_distance,False
+RHO_0003,RHO,"(96, 102)",96,102,48,3.0942006000000006,False,True,invalid_lowenstein,False
+RHO_0004,RHO,"(96, 103)",96,103,48,11.416834909537771,True,False,invalid_distance,False
+RHO_0005,RHO,"(96, 104)",96,104,48,8.072921384221463,True,False,invalid_distance,False
+RHO_0006,RHO,"(96, 105)",96,105,48,7.462593260872535,True,True,valid,True
+RHO_0007,RHO,"(96, 106)",96,106,96,7.1878333072742135,True,True,valid,True
+RHO_0008,RHO,"(96, 107)",96,107,96,6.494858439916959,True,True,valid,True
+RHO_0009,RHO,"(96, 108)",96,108,24,7.4594999999999985,True,True,valid,True
+RHO_0010,RHO,"(96, 109)",96,109,24,10.549326068522102,True,False,invalid_distance,False
+RHO_0011,RHO,"(96, 114)",96,114,48,8.075779690100537,True,False,invalid_distance,False
+RHO_0012,RHO,"(96, 115)",96,115,48,8.642914965544922,True,False,invalid_distance,False
+RHO_0013,RHO,"(96, 116)",96,116,96,9.394320041999856,True,False,invalid_distance,False
+RHO_0014,RHO,"(96, 117)",96,117,96,5.710438582238686,True,True,valid,True
+RHO_0015,RHO,"(96, 118)",96,118,48,8.645584828619782,True,False,invalid_distance,False
+RHO_0016,RHO,"(96, 119)",96,119,48,4.37058311657158,True,True,valid,True
+RHO_0017,RHO,"(96, 120)",96,120,48,3.086732807649567,False,True,invalid_lowenstein,False
+RHO_0018,RHO,"(96, 121)",96,121,48,10.551513560964617,True,False,invalid_distance,False
+RHO_0019,RHO,"(96, 122)",96,122,24,6.173465615299134,True,True,valid,True
+RHO_0020,RHO,"(96, 123)",96,123,24,8.648253867462536,True,False,invalid_distance,False
+RHO_0021,RHO,"(96, 132)",96,132,24,4.375860453222969,True,True,valid,True
+RHO_0022,RHO,"(96, 133)",96,133,24,9.682758798673067,True,False,invalid_distance,False
