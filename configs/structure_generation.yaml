@@ -2,64 +2,30 @@
 # Run: python scripts/generate_structures.py --config configs/structure_generation.yaml
 # Structure generation is geometric (no MACE, DFT, or optimisation).
 frameworks:
-  codes: [MWW, MAZ, ITH, GME, HEU, MOR, EAB, CON, EMT, LEV, IWW, UTL, MFI, LTL, AEI, FAU, AEL, SOD, KFI, STT, AFX, MEL, RHO, GIS, IFR, SAV, CHA, ERI, PHI, LTA, MFS, OFF, AFI, PAU, TON, BEA, FER, RUT, EUO, ATO, MTW, DDR]
+  codes: [MWW, MAZ, ITH, GME, HEU, MOR, EAB, CON, EMT, LEV, IWW, UTL, MFI, LTL, AEI, FAU, AEL, SOD, KFI, STT, AFX, MEL, RHO, GIS, IFR, SAV, CHA, ERI, PHI, LTA, MFS, 'OFF', AFI, PAU, TON, BEA, FER, RUT, EUO, ATO, MTW, DDR]
   directory: data/zeolite_cifs
   primitive_cell: true
   primitive_symprec: 0.01
+  
+supercell:
+  min_al_image_distance_A: 10.0
+  mode: framework
+  max_repeat: 8
 
-species:
-  M2+:
-    enabled: true
-    metals: [Cu, Zn, Ni, Co, Fe, Mn, Mg, Ca]
-    n_al: 2
-  M+:
-    enabled: true
-    metals: [Na, K]   # Add Ag, Na, K, etc. if desired
-    n_al: 1
-
-# Parent-class interface: used for loading CIFs, neighbour lists, symmetry.
-enumeration:
-  t_o_bond_cutoff: 2.1
-  enforce_lowenstein: true
-  ring_validation: goetzke
-  symmetry:
-    enabled: true
-    symprec: 0.01
-placement: {}
-validation:
-  minimum_coordination: 2
-output:
-  structure_directory: data/generated_structures
-  summary_directory: data/structure_summaries
-  # One .traj per framework/metal/species, e.g. m2plus/CHA_Cu.traj
-  save_structures: true
-  # Saves every symmetry-distinct vector seed; no framework-specific caps.
-
-m2plus_vector:
-  metal: Cu
-  max_al_distance_A: 8.0
-  position_tolerance_A: 0.20
-mplus_vector:
-  metal: Cu
-  position_tolerance_A: 0.20
-
-analysis:
-  # Enumerate contractible, chordless cycles in the periodic T-site network.
-  # This is a fast graph-based ring definition, NOT an exact ZSE/IZA ring census.
-  ring_sizes: [4, 5, 6, 7, 8, 9, 10, 11, 12]
-  # Up to 12 T-rings; graph search is bounded and chord-pruned. Large rings can be slow.
-  metal_ring_center_cutoff_A: 4.0
-  # Diagnostic only: warnings are NOT used to discard seeds.
-  geometry:
-    default:
-      min_metal_O_A: 1.50
-      min_metal_Si_A: 2.10
-      coordination_cutoff_A: 2.70
-    Ca:
-      min_metal_O_A: 1.75
-      min_metal_Si_A: 2.35
-      coordination_cutoff_A: 3.10
-    Mg:
-      min_metal_O_A: 1.50
-      min_metal_Si_A: 2.10
-      coordination_cutoff_A: 2.80
+hybrid_placement:
+  metal: Fe
+  t_o_cutoff: 2.1
+  max_mo: 2.8
+  min_mo: 1.7
+  min_mt: 2.1
+  grid_spacing: 0.15
+  target_mo: 2.1
+  coordination_sigma: 0.30
+  symprec: 0.01
+  symmetry_seed_tol: 0.30
+  min_seed_separation: 0.75
+  planar_max_rms: 0.25
+  planar_max_bond_spread: 0.50
+  cross_method_tol: 0.30
+  include_planar: true
+  max_grid_points: 2000000

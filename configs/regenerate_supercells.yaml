@@ -1,0 +1,28 @@
+base_config: configs/structure_generation.yaml
+generator_script: generate_structures.py
+work_dir: data/supercell_regeneration_v2
+database: zeolite_dft
+min_image_distance_A: 10.0
+batch_size: 200
+supercell_repeats:
+  ATO: [1, 1, 2]
+  MTW: [1, 2, 1]
+  TON: [1, 1, 2]
+  HEU: [1, 1, 2]
+  FER: [1, 1, 2]
+  MOR: [1, 1, 2]
+  MFS: [1, 1, 2]
+  # 'OFF': [1, 1, 2]
+  LTL: [1, 1, 2]
+  MAZ: [1, 1, 2]
+  IFR: [1, 1, 2]
+  SOD: [2, 2, 2]
+  AEL: [1, 1, 2]
+  AFI: [1, 1, 2]
+  GIS: [2, 2, 2]
+  PHI: [2, 2, 1]
+  AEI: [2, 2, 1]
+  CHA: [2, 2, 2]
+  RUT: [2, 2, 1]
+  SAV: [1, 1, 2]
+  GME: [1, 1, 2]
