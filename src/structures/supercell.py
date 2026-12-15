@@ -1,4 +1,4 @@
-"""Select diagonal periodic simulation cells for isolated Al-pair complexes.
+"""Select diagonal or general integer periodic simulation cells for isolated Al-pair complexes.
 
 All pair coordinates must be unwrapped in the primitive-cell convention used
 by HybridCationGenerator. The intended intrapair separation is NOT excluded
@@ -107,3 +107,96 @@ def select_supercell(gen, pairs, min_distance=10., max_repeat=8, min_repeat=(1,1
     if best is None:
         raise ValueError(f'No diagonal repeat up to {max_repeat} satisfies {min_distance:g} Å for {len(pairs)} pairs')
     return best
+
+
+def hnfs(index):
+    for a in range(1, index + 1):
+        if index % a: continue
+        for b in range(1, index // a + 1):
+            if index % (a*b): continue
+            c = index // (a*b)
+            for x, y, z in product(range(a), range(a), range(b)):
+                yield np.array([[a,0,0],[x,b,0],[y,z,c]], dtype=int)
+
+def evaluate_matrix(cell, vectors, P, threshold=None):
+    H = P @ cell
+    shortest = shortest_translation(H)
+    worst = shortest
+    if threshold is not None and worst < threshold - 1e-8: return None
+    for v in vectors:
+        worst = min(worst, al_image_distance(H, v, shortest))
+        if threshold is not None and worst < threshold - 1e-8: return None
+    return worst, shortest
+
+def reduced_matrix(cell, P):
+    _, U = minkowski_reduce(P @ cell, pbc=True)
+    Q = np.asarray(U, dtype=int) @ P
+    if np.linalg.det(Q) < 0: Q[0] *= -1
+    return Q
+
+def search_general(gen, pairs, diagonal, threshold):
+    vectors = [pair_vector(gen, p) for p in pairs]
+    upper = diagonal.n_cells
+    tested = 0
+    for index in range(1, upper + 1):
+        best = None
+        for P in hnfs(index):
+            tested += 1
+            # Cheap necessary test before reduction
+            if np.linalg.norm(P @ gen.cell, axis=1).min() < threshold - 1e-8: continue
+            Q = reduced_matrix(gen.cell, P)
+            metrics = evaluate_matrix(gen.cell, vectors, Q, threshold)
+            if metrics is None: continue
+            worst, shortest = metrics
+            # Tie-break: largest Al-image separation, then shortest translation, then compact basis
+            key = (round(worst, 8), round(shortest, 8), -np.linalg.norm(Q @ gen.cell, axis=1).sum())
+            if best is None or key > best[0]: best = (key, Q, worst, shortest, P)
+        if best is not None:
+            _, Q, worst, shortest, P = best
+            return dict(matrix=Q, hnf=P, n_cells=index, min_image_A=worst, shortest_A=shortest, n_tested=tested)
+    raise RuntimeError('No valid HNF found despite valid diagonal upper bound')
+
+
+
+@dataclass(frozen=True)
+class MatrixChoice:
+    matrix: tuple
+    n_cells: int
+    shortest_translation_A: float
+    min_al_image_distance_A: float
+
+    @property
+    def repeat(self):
+        P = np.asarray(self.matrix)
+        if np.array_equal(P, np.diag(np.diag(P))) and np.all(np.diag(P)>0):
+            return tuple(map(int, np.diag(P)))
+        return None
+
+
+def validate_matrix(matrix):
+    P = np.asarray(matrix)
+    if P.shape != (3,3) or not np.isfinite(P).all() or not np.all(P == np.rint(P)):
+        raise ValueError('Expected a 3x3 integer supercell matrix')
+    P = P.astype(int)
+    det = round(np.linalg.det(P))
+    if det <= 0:
+        raise ValueError('Expected positive determinant')
+    return P, det
+
+
+def evaluate_matrix_choice(gen, pairs, matrix):
+    P, det = validate_matrix(matrix)
+    vectors = [pair_vector(gen, p) for p in pairs]
+    worst, shortest = evaluate_matrix(gen.cell, vectors, P)
+    return MatrixChoice(tuple(tuple(map(int,r)) for r in P), det, shortest, worst)
+
+
+def select_matrix(gen, pairs, min_distance=10., max_repeat=8, method='general'):
+    pairs = list(pairs)
+    diagonal = select_supercell(gen, pairs, min_distance, max_repeat)
+    if method == 'diagonal':
+        return evaluate_matrix_choice(gen, pairs, np.diag(diagonal.repeat))
+    if method != 'general':
+        raise ValueError('method must be general or diagonal')
+    opt = search_general(gen, pairs, diagonal, min_distance)
+    return evaluate_matrix_choice(gen, pairs, opt['matrix'])

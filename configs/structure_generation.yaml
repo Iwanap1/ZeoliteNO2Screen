@@ -6,26 +6,27 @@ frameworks:
   directory: data/zeolite_cifs
   primitive_cell: true
   primitive_symprec: 0.01
-  
+
 supercell:
-  min_al_image_distance_A: 10.0
+  method: general
   mode: framework
+  min_al_image_distance_A: 10.0
   max_repeat: 8
 
 hybrid_placement:
   metal: Fe
-  t_o_cutoff: 2.1
-  max_mo: 2.8
-  min_mo: 1.7
-  min_mt: 2.1
+  r_bond_to: 2.1
+  r_coordination_o: 3.0
+  r_steric_o: 1.4
+  r_steric_t: 2.0
   grid_spacing: 0.15
-  target_mo: 2.1
-  coordination_sigma: 0.30
+  r_target_o: 2.1
+  sigma_coordination: 0.30
   symprec: 0.01
-  symmetry_seed_tol: 0.30
-  min_seed_separation: 0.75
-  planar_max_rms: 0.25
-  planar_max_bond_spread: 0.50
-  cross_method_tol: 0.30
+  tol_symmetry_seed: 0.30
+  delta_seed: 0.75
+  tol_planarity: 0.25
+  tol_bond_spread: 0.50
+  tol_cross_method: 0.30
   include_planar: true
   max_grid_points: 2000000

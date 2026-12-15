@@ -1,0 +1,2 @@
+framework,n_primitive_atoms,n_pairs,n_accepted_pairs,n_structures,supercell_matrices,repeats,n_primitive_cells,min_al_image_distance_A,max_structure_atoms,n_validated,n_upserted
+CHA,36,37,17,36,"[((1, -1, 1), (-1, -1, 1), (0, -1, -2))]",[],[6],10.384008482316,217,36,0
